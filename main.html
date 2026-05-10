@@ -1,0 +1,1092 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600&display=swap");
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --neon: #00ffe7;
+        --neon2: #ff003c;
+        --neon3: #b400ff;
+        --bg: #020a10;
+        --panel: #040f1a;
+        --panel2: #071828;
+        --text: #c8f8ff;
+        --dim: #3a6070;
+        --success: #00ff88;
+        --warn: #ffaa00;
+        --err: #ff2255;
+      }
+
+      body {
+        background: var(--bg);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Share Tech Mono", monospace;
+        overflow: hidden;
+        position: relative;
+      }
+
+      canvas#bg {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        opacity: 0.35;
+      }
+
+      .shell {
+        position: relative;
+        z-index: 10;
+        width: 380px;
+      }
+
+      /* === CORNER CLIPS === */
+      .frame {
+        position: relative;
+        background: var(--panel);
+        border: 1px solid rgba(0, 255, 231, 0.18);
+        clip-path: polygon(
+          18px 0%,
+          100% 0%,
+          100% calc(100% - 18px),
+          calc(100% - 18px) 100%,
+          0% 100%,
+          0% 18px
+        );
+        padding: 28px 26px 24px;
+        animation: frameHum 4s ease-in-out infinite;
+      }
+
+      @keyframes frameHum {
+        0%,
+        100% {
+          border-color: rgba(0, 255, 231, 0.18);
+          box-shadow: 0 0 18px rgba(0, 255, 231, 0.07) inset;
+        }
+        50% {
+          border-color: rgba(0, 255, 231, 0.38);
+          box-shadow: 0 0 28px rgba(0, 255, 231, 0.12) inset;
+        }
+      }
+
+      /* corner accents */
+      .frame::before,
+      .frame::after {
+        content: "";
+        position: absolute;
+        width: 22px;
+        height: 22px;
+      }
+      .frame::before {
+        top: -1px;
+        left: -1px;
+        border-top: 2px solid var(--neon);
+        border-left: 2px solid var(--neon);
+      }
+      .frame::after {
+        bottom: -1px;
+        right: -1px;
+        border-bottom: 2px solid var(--neon2);
+        border-right: 2px solid var(--neon2);
+      }
+      .corner-br,
+      .corner-tl-i {
+        position: absolute;
+        width: 22px;
+        height: 22px;
+      }
+      .corner-tl-i {
+        bottom: -1px;
+        left: -1px;
+        border-bottom: 2px solid var(--neon);
+        border-left: 2px solid var(--neon);
+      }
+      .corner-br {
+        top: -1px;
+        right: -1px;
+        border-top: 2px solid var(--neon2);
+        border-right: 2px solid var(--neon2);
+      }
+
+      /* === TOP STATUS BAR === */
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 22px;
+        font-size: 10px;
+        letter-spacing: 0.15em;
+        color: var(--dim);
+        text-transform: uppercase;
+      }
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--success);
+        box-shadow: 0 0 8px var(--success);
+        animation: dotBlink 1.8s ease-in-out infinite;
+        display: inline-block;
+        margin-right: 6px;
+        flex-shrink: 0;
+      }
+      @keyframes dotBlink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.3;
+        }
+      }
+      .sys-id {
+        color: rgba(0, 255, 231, 0.5);
+        letter-spacing: 0.08em;
+        font-size: 9px;
+      }
+
+      /* === LOGO === */
+      .logo-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 20px;
+        position: relative;
+      }
+      .logo-ring {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        border: 1.5px solid var(--neon);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        animation: logoSpin 8s linear infinite;
+        box-shadow: 0 0 16px rgba(0, 255, 231, 0.25);
+      }
+      @keyframes logoSpin {
+        0% {
+          box-shadow:
+            0 0 14px rgba(0, 255, 231, 0.2),
+            0 0 28px rgba(0, 255, 231, 0.07);
+        }
+        50% {
+          box-shadow:
+            0 0 22px rgba(0, 255, 231, 0.45),
+            0 0 42px rgba(0, 255, 231, 0.15);
+        }
+        100% {
+          box-shadow:
+            0 0 14px rgba(0, 255, 231, 0.2),
+            0 0 28px rgba(0, 255, 231, 0.07);
+        }
+      }
+      .logo-ring::before {
+        content: "";
+        position: absolute;
+        inset: -6px;
+        border-radius: 50%;
+        border: 1px dashed rgba(0, 255, 231, 0.2);
+        animation: logoSpin 12s linear infinite reverse;
+      }
+      .logo-img {
+        width: 62px;
+        height: 62px;
+        border-radius: 50%;
+        object-fit: cover;
+        filter: saturate(1.2) contrast(1.1);
+      }
+
+      /* === TITLE === */
+      .title-block {
+        text-align: center;
+        margin-bottom: 4px;
+      }
+      .title-main {
+        font-family: "Orbitron", monospace;
+        font-size: 19px;
+        font-weight: 900;
+        color: var(--neon);
+        letter-spacing: 0.12em;
+        text-shadow: 0 0 14px rgba(0, 255, 231, 0.6);
+        animation: titleGlitch 6s step-end infinite;
+      }
+      @keyframes titleGlitch {
+        0%,
+        94%,
+        100% {
+          text-shadow: 0 0 14px rgba(0, 255, 231, 0.6);
+          transform: none;
+          clip-path: none;
+        }
+        95% {
+          text-shadow:
+            2px 0 var(--neon2),
+            -2px 0 var(--neon3);
+          transform: skewX(-6deg);
+        }
+        96% {
+          text-shadow:
+            -2px 0 var(--neon2),
+            2px 0 var(--neon3);
+          transform: skewX(4deg);
+        }
+        97% {
+          text-shadow: 0 0 14px rgba(0, 255, 231, 0.6);
+          transform: none;
+        }
+      }
+      .dev-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: "Rajdhani", sans-serif;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        color: rgba(0, 255, 231, 0.55);
+        margin-top: 5px;
+        border: 1px solid rgba(0, 255, 231, 0.15);
+        padding: 3px 10px 3px 8px;
+        clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+      }
+      .dev-tag span {
+        color: var(--neon2);
+        animation: dotBlink 2.5s ease-in-out infinite;
+      }
+
+      /* === DIVIDER === */
+      .divider {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 18px 0;
+      }
+      .divider-line {
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(0, 255, 231, 0.25),
+          transparent
+        );
+      }
+      .divider-icon {
+        font-size: 10px;
+        color: var(--dim);
+        letter-spacing: 0.1em;
+      }
+
+      /* === INPUT AREA === */
+      .input-label {
+        font-size: 9px;
+        letter-spacing: 0.18em;
+        color: var(--dim);
+        text-transform: uppercase;
+        margin-bottom: 7px;
+        display: block;
+      }
+      .input-row {
+        display: flex;
+        gap: 8px;
+        align-items: stretch;
+      }
+      .inp-wrap {
+        position: relative;
+        flex: 1;
+      }
+
+      #number {
+        width: 100%;
+        height: 46px;
+        background: rgba(0, 255, 231, 0.04);
+        border: 1px solid rgba(0, 255, 231, 0.2);
+        color: var(--neon);
+        font-family: "Share Tech Mono", monospace;
+        font-size: 15px;
+        letter-spacing: 0.08em;
+        padding: 0 14px 0 42px;
+        outline: none;
+        clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+        transition:
+          border-color 0.25s,
+          box-shadow 0.25s,
+          background 0.25s;
+      }
+      #number::placeholder {
+        color: var(--dim);
+        font-size: 13px;
+      }
+      #number:focus {
+        border-color: rgba(0, 255, 231, 0.6);
+        background: rgba(0, 255, 231, 0.07);
+        box-shadow: 0 0 0 1px rgba(0, 255, 231, 0.15) inset;
+      }
+      #number.err {
+        border-color: var(--err);
+        box-shadow: 0 0 10px rgba(255, 34, 85, 0.2) inset;
+      }
+      #number.ok {
+        border-color: var(--success);
+        box-shadow: 0 0 8px rgba(0, 255, 136, 0.15) inset;
+      }
+
+      .inp-icon {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--dim);
+        font-size: 16px;
+        pointer-events: none;
+        transition: color 0.25s;
+      }
+      #number:focus ~ .inp-icon {
+        color: var(--neon);
+      }
+
+      #submit {
+        width: 86px;
+        height: 46px;
+        background: linear-gradient(
+          135deg,
+          rgba(0, 255, 231, 0.15),
+          rgba(0, 255, 231, 0.05)
+        );
+        border: 1px solid rgba(0, 255, 231, 0.4);
+        color: var(--neon);
+        font-family: "Orbitron", monospace;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        cursor: pointer;
+        clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+        transition: all 0.2s;
+        position: relative;
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+      #submit::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, var(--neon), var(--neon3));
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+      #submit:hover {
+        box-shadow: 0 0 18px rgba(0, 255, 231, 0.35);
+        transform: translateY(-1px);
+      }
+      #submit:hover::before {
+        opacity: 0.15;
+      }
+      #submit:active {
+        transform: translateY(0) scale(0.97);
+      }
+      #submit:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        transform: none;
+      }
+      #submit .btn-txt {
+        position: relative;
+        z-index: 1;
+      }
+
+      /* === RESULT ZONE === */
+      .result-zone {
+        min-height: 56px;
+        margin-top: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+      }
+
+      /* idle */
+      .idle-msg {
+        color: var(--dim);
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        animation: fadePulse 3s ease-in-out infinite;
+      }
+      @keyframes fadePulse {
+        0%,
+        100% {
+          opacity: 0.4;
+        }
+        50% {
+          opacity: 0.9;
+        }
+      }
+
+      /* loading */
+      .loader {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+      }
+      .loader.active {
+        display: flex;
+      }
+      .scan-bar {
+        width: 100%;
+        height: 2px;
+        background: rgba(0, 255, 231, 0.08);
+        position: relative;
+        overflow: hidden;
+      }
+      .scan-bar::after {
+        content: "";
+        position: absolute;
+        height: 100%;
+        width: 40%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--neon),
+          transparent
+        );
+        animation: scanMove 1.2s ease-in-out infinite;
+      }
+      @keyframes scanMove {
+        0% {
+          left: -40%;
+        }
+        100% {
+          left: 140%;
+        }
+      }
+      .loader-txt {
+        font-size: 10px;
+        letter-spacing: 0.15em;
+        color: var(--neon);
+        animation: dotBlink 1s step-end infinite;
+      }
+
+      /* code display */
+      .code-display {
+        display: none;
+        width: 100%;
+      }
+      .code-display.active {
+        display: block;
+      }
+      .code-label {
+        font-size: 9px;
+        letter-spacing: 0.2em;
+        color: var(--dim);
+        text-transform: uppercase;
+        margin-bottom: 6px;
+      }
+      .code-box {
+        background: rgba(0, 255, 231, 0.06);
+        border: 1px solid rgba(0, 255, 231, 0.3);
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+        animation: codeReveal 0.4s ease;
+      }
+      @keyframes codeReveal {
+        from {
+          opacity: 0;
+          transform: translateY(4px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .code-val {
+        font-family: "Orbitron", monospace;
+        font-size: 20px;
+        font-weight: 900;
+        letter-spacing: 0.22em;
+        color: var(--neon);
+        text-shadow: 0 0 16px rgba(0, 255, 231, 0.7);
+      }
+      .copy-btn {
+        background: none;
+        border: 1px solid rgba(0, 255, 231, 0.25);
+        color: var(--dim);
+        font-size: 9px;
+        letter-spacing: 0.12em;
+        padding: 5px 10px;
+        cursor: pointer;
+        font-family: "Share Tech Mono", monospace;
+        clip-path: polygon(4px 0%, 100% 0%, calc(100% - 4px) 100%, 0% 100%);
+        transition: all 0.2s;
+        white-space: nowrap;
+      }
+      .copy-btn:hover {
+        color: var(--neon);
+        border-color: var(--neon);
+        background: rgba(0, 255, 231, 0.08);
+      }
+      .copy-btn.copied {
+        color: var(--success);
+        border-color: var(--success);
+      }
+
+      /* error */
+      .err-box {
+        display: none;
+        width: 100%;
+        background: rgba(255, 34, 85, 0.06);
+        border: 1px solid rgba(255, 34, 85, 0.35);
+        padding: 10px 14px;
+        clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+        animation: codeReveal 0.3s ease;
+      }
+      .err-box.active {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .err-icon {
+        color: var(--err);
+        font-size: 16px;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+      .err-txt {
+        font-size: 11px;
+        letter-spacing: 0.05em;
+        line-height: 1.5;
+      }
+      .err-code {
+        display: block;
+        font-size: 9px;
+        letter-spacing: 0.15em;
+        color: rgba(255, 34, 85, 0.6);
+        margin-top: 3px;
+        text-transform: uppercase;
+      }
+
+      /* === FOOTER === */
+      .footer {
+        margin-top: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 9px;
+        letter-spacing: 0.1em;
+        color: var(--dim);
+        border-top: 1px solid rgba(0, 255, 231, 0.07);
+        padding-top: 12px;
+      }
+      .footer-brand {
+        color: rgba(0, 255, 231, 0.35);
+      }
+      .signal-bars {
+        display: flex;
+        gap: 2px;
+        align-items: flex-end;
+      }
+      .bar {
+        width: 3px;
+        background: var(--neon);
+        border-radius: 1px;
+        opacity: 0.5;
+      }
+      .bar:nth-child(1) {
+        height: 4px;
+        animation: barAnim 1.2s 0s ease-in-out infinite;
+      }
+      .bar:nth-child(2) {
+        height: 7px;
+        animation: barAnim 1.2s 0.2s ease-in-out infinite;
+      }
+      .bar:nth-child(3) {
+        height: 10px;
+        animation: barAnim 1.2s 0.4s ease-in-out infinite;
+      }
+      .bar:nth-child(4) {
+        height: 13px;
+        animation: barAnim 1.2s 0.6s ease-in-out infinite;
+      }
+      @keyframes barAnim {
+        0%,
+        100% {
+          opacity: 0.25;
+        }
+        50% {
+          opacity: 0.9;
+          box-shadow: 0 0 6px var(--neon);
+        }
+      }
+
+      /* === MODE TOGGLE === */
+      .mode-btn {
+        background: none;
+        border: 1px solid rgba(0, 255, 231, 0.2);
+        color: var(--dim);
+        font-size: 9px;
+        letter-spacing: 0.1em;
+        padding: 4px 9px;
+        cursor: pointer;
+        font-family: "Share Tech Mono", monospace;
+        clip-path: polygon(4px 0%, 100% 0%, calc(100% - 4px) 100%, 0% 100%);
+        transition: all 0.2s;
+      }
+      .mode-btn:hover {
+        color: var(--neon);
+        border-color: var(--neon);
+      }
+
+      body.light {
+        --bg: #e8f4f8;
+        --panel: #fff;
+        --panel2: #f0faff;
+        --text: #0a2a35;
+        --dim: #7aa0ae;
+        --neon: #007a9e;
+        --neon2: #cc0033;
+        background: var(--bg);
+      }
+      body.light canvas#bg {
+        opacity: 0.08;
+      }
+
+      /* GLITCH SCAN LINE */
+      .scanline {
+        position: fixed;
+        inset: 0;
+        z-index: 5;
+        pointer-events: none;
+        background: repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 2px,
+          rgba(0, 0, 0, 0.03) 2px,
+          rgba(0, 0, 0, 0.03) 4px
+        );
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="bg"></canvas>
+    <div class="scanline"></div>
+
+    <div class="shell">
+      <div class="frame">
+        <div class="corner-br"></div>
+        <div class="corner-tl-i"></div>
+
+        <div class="topbar">
+          <div style="display: flex; align-items: center">
+            <span class="status-dot"></span>
+            <span>SYS ONLINE</span>
+          </div>
+          <div class="sys-id" id="sysId">NX-7734-ALPHA</div>
+          <button class="mode-btn" id="modeBtn">◑ MODE</button>
+        </div>
+
+        <div class="logo-wrap">
+          <div class="logo-ring">
+            <img
+              class="logo-img"
+              src="https://files.catbox.moe/w8ife3.jpg"
+              alt="NEXUS"
+              onerror="
+                this.style.display = 'none';
+                this.parentNode.innerHTML +=
+                  '<span style=\'font-family:Orbitron;color:var(--neon);font-weight:900;font-size:24px\'>NX</span>';
+              "
+            />
+          </div>
+        </div>
+
+        <div class="title-block">
+          <div class="title-main">NEXUS MINI</div>
+          <div style="margin-top: 7px">
+            <div class="dev-tag">🛰️ ϟ 𝐃𝐄𝐕𝐄𝐋𝐎𝐏𝐄𝐑 - 𝐍𝐄𝐗𝐔𝐒 ϟ <span>🧬</span></div>
+          </div>
+        </div>
+
+        <div class="divider">
+          <div class="divider-line"></div>
+          <span class="divider-icon">◈ PAIR TERMINAL ◈</span>
+          <div class="divider-line"></div>
+        </div>
+
+        <label class="input-label">⌗ ENTER NUMBER WITH COUNTRY CODE</label>
+        <div class="input-row">
+          <div class="inp-wrap">
+            <input
+              id="number"
+              type="text"
+              placeholder="947XXXXXXXX"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <span class="inp-icon">⌖</span>
+          </div>
+          <button id="submit"><span class="btn-txt">PAIR</span></button>
+        </div>
+
+        <div class="result-zone" id="resultZone">
+          <div class="idle-msg" id="idleMsg">▸ AWAITING SIGNAL INPUT</div>
+
+          <div class="loader" id="loader">
+            <div class="scan-bar"></div>
+            <div class="loader-txt" id="loaderTxt">ESTABLISHING LINK...</div>
+          </div>
+
+          <div class="code-display" id="codeDisplay">
+            <div class="code-label">◈ PAIRING CODE ACQUIRED</div>
+            <div class="code-box">
+              <div class="code-val" id="codeVal">------</div>
+              <button class="copy-btn" id="copyBtn">⧉ COPY</button>
+            </div>
+          </div>
+
+          <div class="err-box" id="errBox">
+            <div class="err-icon">⚠</div>
+            <div>
+              <div class="err-txt" id="errTxt">An error occurred.</div>
+              <span class="err-code" id="errCode"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer">
+          <div class="footer-brand">© NEXUS MINI — DARK TECH ZONE</div>
+          <div class="signal-bars">
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const canvas = document.getElementById("bg");
+      const ctx = canvas.getContext("2d");
+      let W,
+        H,
+        particles = [];
+
+      function resize() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      class Particle {
+        constructor() {
+          this.reset();
+        }
+        reset() {
+          this.x = Math.random() * W;
+          this.y = Math.random() * H;
+          this.vy = -(Math.random() * 1.2 + 0.3);
+          this.vx = (Math.random() - 0.5) * 0.3;
+          this.size = Math.random() * 1.5 + 0.3;
+          this.life = Math.random();
+          this.maxLife = Math.random() * 0.7 + 0.3;
+          this.type = Math.random() < 0.7 ? "dot" : "line";
+        }
+        draw() {
+          this.life += 0.004;
+          if (this.life > this.maxLife) this.reset();
+          const a = Math.sin((this.life / this.maxLife) * Math.PI) * 0.7;
+          ctx.globalAlpha = a;
+          this.x += this.vx;
+          this.y += this.vy;
+          if (this.type === "dot") {
+            ctx.fillStyle = "#00ffe7";
+            ctx.fillRect(this.x, this.y, this.size, this.size);
+          } else {
+            ctx.strokeStyle = "#00ffe7";
+            ctx.lineWidth = 0.5;
+            ctx.beginPath();
+            ctx.moveTo(this.x, this.y);
+            ctx.lineTo(this.x, this.y + 12);
+            ctx.stroke();
+          }
+        }
+      }
+
+      for (let i = 0; i < 80; i++) particles.push(new Particle());
+
+      function hexGrid() {
+        ctx.strokeStyle = "rgba(0,255,231,.04)";
+        ctx.lineWidth = 0.5;
+        const s = 40,
+          rows = Math.ceil(H / s) + 1,
+          cols = Math.ceil(W / s) + 1;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const x = c * s + (r % 2 ? s / 2 : 0),
+              y = r * s * 0.866;
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+              const a = (i * Math.PI) / 3 - Math.PI / 6;
+              i === 0
+                ? ctx.moveTo(
+                    x + s * 0.5 * Math.cos(a),
+                    y + s * 0.5 * Math.sin(a),
+                  )
+                : ctx.lineTo(
+                    x + s * 0.5 * Math.cos(a),
+                    y + s * 0.5 * Math.sin(a),
+                  );
+            }
+            ctx.closePath();
+            ctx.stroke();
+          }
+        }
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, W, H);
+        hexGrid();
+        particles.forEach((p) => p.draw());
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(loop);
+      }
+      loop();
+
+      const sysIds = [
+        "NX-7734-ALPHA",
+        "NX-8821-BETA",
+        "NX-5519-SIGMA",
+        "NX-3302-OMEGA",
+      ];
+      let si = 0;
+      setInterval(() => {
+        si = (si + 1) % sysIds.length;
+        document.getElementById("sysId").textContent = sysIds[si];
+      }, 4000);
+
+      document.getElementById("modeBtn").onclick = () => {
+        document.body.classList.toggle("light");
+      };
+
+      const numInp = document.getElementById("number");
+      const submitBtn = document.getElementById("submit");
+      const idleMsg = document.getElementById("idleMsg");
+      const loader = document.getElementById("loader");
+      const loaderTxt = document.getElementById("loaderTxt");
+      const codeDisplay = document.getElementById("codeDisplay");
+      const codeVal = document.getElementById("codeVal");
+      const errBox = document.getElementById("errBox");
+      const errTxt = document.getElementById("errTxt");
+      const errCode = document.getElementById("errCode");
+      const copyBtn = document.getElementById("copyBtn");
+
+      numInp.addEventListener("input", () => {
+        numInp.classList.remove("err", "ok");
+        resetResult();
+      });
+
+      function resetResult() {
+        idleMsg.style.display = "";
+        loader.classList.remove("active");
+        codeDisplay.style.display = "none";
+        codeDisplay.classList.remove("active");
+        errBox.classList.remove("active");
+      }
+
+      function showLoader(msg) {
+        idleMsg.style.display = "none";
+        loader.classList.add("active");
+        loaderTxt.textContent = msg || "ESTABLISHING LINK...";
+        codeDisplay.style.display = "none";
+        errBox.classList.remove("active");
+      }
+
+      function showCode(code) {
+        loader.classList.remove("active");
+        codeDisplay.style.display = "block";
+        codeDisplay.classList.add("active");
+        codeVal.textContent = code;
+        errBox.classList.remove("active");
+        idleMsg.style.display = "none";
+        numInp.classList.remove("err");
+        numInp.classList.add("ok");
+      }
+
+      function showError(msg, code) {
+        loader.classList.remove("active");
+        codeDisplay.style.display = "none";
+        errBox.classList.add("active");
+        errTxt.textContent = msg;
+        errCode.textContent = code || "";
+        idleMsg.style.display = "none";
+        numInp.classList.add("err");
+        numInp.classList.remove("ok");
+      }
+
+      function validate(raw) {
+        const digits = raw.replace(/\D/g, "");
+        if (!raw.trim())
+          return {
+            ok: false,
+            msg: "⌖ NO NUMBER DETECTED — Input required.",
+            code: "ERR_EMPTY",
+          };
+        if (digits.length < 10)
+          return {
+            ok: false,
+            msg: "⌖ NUMBER TOO SHORT — Minimum 10 digits with country code.",
+            code: "ERR_SHORT",
+          };
+        if (digits.length > 15)
+          return {
+            ok: false,
+            msg: "⌖ NUMBER TOO LONG — Check your country code.",
+            code: "ERR_LONG",
+          };
+        if (!/^[0-9+\s\-()]+$/.test(raw))
+          return {
+            ok: false,
+            msg: "⌖ INVALID CHARACTERS — Use digits and + only.",
+            code: "ERR_CHARS",
+          };
+        return { ok: true, digits };
+      }
+
+      const loaderStates = [
+        "ESTABLISHING LINK...",
+        "AUTHENTICATING NODE...",
+        "ROUTING SIGNAL...",
+        "PAIR CODE INCOMING...",
+      ];
+
+      submitBtn.addEventListener("click", async () => {
+        const v = validate(numInp.value);
+        if (!v.ok) {
+          showError(v.msg, v.code);
+          return;
+        }
+
+        submitBtn.disabled = true;
+        let si2 = 0;
+        showLoader(loaderStates[0]);
+        const loaderInterval = setInterval(() => {
+          si2 = (si2 + 1) % loaderStates.length;
+          loaderTxt.textContent = loaderStates[si2];
+        }, 900);
+
+        try {
+          const res = await fetch(`/code?number=${v.digits}`);
+          clearInterval(loaderInterval);
+
+          if (res.status === 429) {
+            showError(
+              "⌖ RATE LIMIT HIT — Too many requests. Wait 60s.",
+              "ERR_429",
+            );
+            return;
+          }
+          if (res.status === 503 || res.status === 502) {
+            showError(
+              "⌖ SERVICE OFFLINE — Backend unreachable. Retry later.",
+              "ERR_" + res.status,
+            );
+            return;
+          }
+          if (!res.ok) {
+            showError(
+              `⌖ REQUEST FAILED — Server returned ${res.status}.`,
+              "ERR_HTTP_" + res.status,
+            );
+            return;
+          }
+
+          let data;
+          try {
+            data = await res.json();
+          } catch (e) {
+            showError("⌖ PARSE FAILURE — Response malformed.", "ERR_JSON");
+            return;
+          }
+
+          const code = data?.code;
+          if (
+            !code ||
+            code === "undefined" ||
+            code === "null" ||
+            code.toLowerCase().includes("unavailable")
+          ) {
+            showError(
+              "⌖ CODE NOT RECEIVED — Service may be initializing.",
+              "ERR_NO_CODE",
+            );
+            return;
+          }
+          showCode(code);
+        } catch (e) {
+          clearInterval(loaderInterval);
+          if (e.name === "TypeError" || e.message.includes("fetch")) {
+            showError(
+              "⌖ NETWORK ERROR — Check connection or server status.",
+              "ERR_NETWORK",
+            );
+          } else {
+            showError(
+              "⌖ UNKNOWN FAULT — " + e.message.slice(0, 60),
+              "ERR_UNKNOWN",
+            );
+          }
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+
+      numInp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") submitBtn.click();
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        const txt = codeVal.textContent;
+        if (!txt || txt === "------") return;
+        try {
+          await navigator.clipboard.writeText(txt);
+          copyBtn.textContent = "✓ COPIED";
+          copyBtn.classList.add("copied");
+          setTimeout(() => {
+            copyBtn.textContent = "⧉ COPY";
+            copyBtn.classList.remove("copied");
+          }, 1800);
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = txt;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          copyBtn.textContent = "✓ COPIED";
+          copyBtn.classList.add("copied");
+          setTimeout(() => {
+            copyBtn.textContent = "⧉ COPY";
+            copyBtn.classList.remove("copied");
+          }, 1800);
+        }
+      });
+    </script>
+  </body>
+</html>
